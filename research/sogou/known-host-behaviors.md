@@ -20,10 +20,15 @@
 
 ---
 
-## 2. 窗口尺寸与动态缩放限制
+## 2. 窗口尺寸、动态缩放与高 DPI 预览图限制
 
 - `fi_window_size` 官方文档仅说明用于 `popup`，**不能**假定可用于状态栏运行时动态缩窗。
 - 状态栏如需支持不同角色尺寸或弹出设置面板，应在 `skin.ini` 中将宿主窗口尺寸固定为能容纳最大形态/面板的几何尺寸，在页面内部完成缩放与透明区域命中管理。
+- **`flash*_preview` 在高 DPI 下的“只缩不放 + 居中”行为**（`UIPlugin.dll` `16.10.0.5813` 逆向实证）：
+  - 切换横竖排（`H1` ↔ `V1`）或冷启动新建 H5 层时，在 `SGRender.exe` 尚未产出首帧截图（`m_pFlash->GetSnapShot()` 返回 `false`）期间，`t_wndFlashSubImpl::Paint`（`0x102ae710`）回退调用 `DrawPreview`（`0x102adf10`）绘制 `flash*_preview`。
+  - `DrawPreview`（`0x102ae182..0x102ae23d`）计算缩放比时固定使用 `scale = min(1.0, dstW / imgW, dstH / imgH)`（仅在 `dst <= img` 时等比缩小，`dst > img` 时钳位在 `1.0`），并将绘制结果居中在物理目标矩形 `dstRect` 内。
+  - 若 `flash*_preview` 仅按 1× 逻辑像素导出（如 `100 × 102`），在 150% DPI（`dstRect = 150 × 153`）下首帧预览会按 `100 × 102` 居中缩小显示，待 CEF 加载完成切回真渲染画面时再突然变大。
+  - **对策**：`m_previewImg` 仅用于回退绘制而不参与窗口布局测量（窗口尺寸由 `flash*_width` / `flash*_height` 决定）；所有 `flash*_preview` 应保持精确纵横比并按 **3× 分辨率**导出（如 `300 × 306`、`552 × 504`），从而在 100%–300% DPI 下均命中等比缩小路径、无跳变且清晰贴齐。
 
 ---
 
