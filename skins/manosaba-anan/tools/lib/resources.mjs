@@ -6,15 +6,22 @@ import '../../skin/status_html/animation.js';
 import '../../skin/status_html/state.js';
 import { decode, paintHalf } from '../../../../scripts/lib/png.mjs';
 import { assets, picture } from './assets.mjs';
-import { composeCandidate, candidatePreview } from './candidate.mjs';
+import { loadButtonAssets } from './buttons.mjs';
+import {
+  composeMergedH1,
+  composeMergedV1,
+  composePagerAssets,
+  composeSplitV2Candidate,
+  candidatePreview,
+  statusPreview,
+  validateSplitAsset
+} from './candidate.mjs';
 import { geometry, geometryScript, cropFrame } from './geometry.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const frameRoot = path.resolve(root, 'art/production/frames');
-export const candidateArt = path.resolve(
-  root,
-  'art/production/candidate/candidate_notebook_shared.png'
-);
+export const candidateDir = path.resolve(root, 'art/production/candidate');
+export const splitArtDir = path.resolve(candidateDir, 'split');
 
 export const frameNames = globalThis.SkinScenes.frames;
 export const candidateFrameNames = globalThis.SkinScenes.candidateFrames;
@@ -27,12 +34,49 @@ export const candidateSharedFiles = [
   'scene.css'
 ];
 
-export async function candidateBackground() {
-  const [background, tile] = await Promise.all([
-    fs.readFile(candidateArt),
-    fs.readFile(path.join(path.dirname(candidateArt), 'candidate_spiral_tile.png'))
+async function readBowMasters() {
+  const decorDir = path.join(candidateDir, 'decor');
+  const [bowWhite, bowPolka, bowNavy] = await Promise.all([
+    fs.readFile(path.join(decorDir, 'bow_white_master.png')),
+    fs.readFile(path.join(decorDir, 'bow_polka_master.png')),
+    fs.readFile(path.join(decorDir, 'bow_navy_star_master.png'))
   ]);
-  return composeCandidate(background, tile);
+  return { bowWhite, bowPolka, bowNavy };
+}
+
+export async function candidateBackground(variant = 'h1') {
+  const spiral = await fs.readFile(path.join(candidateDir, 'candidate_spiral_tile_master.png'));
+  if (variant === 'h1' || variant === 'v1') {
+    const [cover, paper, bows] = await Promise.all([
+      fs.readFile(path.join(candidateDir, 'layers/01_cover.png')),
+      fs.readFile(path.join(candidateDir, 'layers/02_paper.png')),
+      readBowMasters()
+    ]);
+    return variant === 'h1'
+      ? composeMergedH1({ cover, paper, spiral, ...bows })
+      : composeMergedV1({ cover, paper, spiral, ...bows });
+  }
+  if (variant === 'v2') {
+    const [cover, paper, bows] = await Promise.all([
+      fs.readFile(path.join(splitArtDir, 'layers/candidate_single_cover.png')),
+      fs.readFile(path.join(splitArtDir, 'layers/candidate_single_paper.png')),
+      readBowMasters()
+    ]);
+    return composeSplitV2Candidate({ cover, paper, spiral, ...bows });
+  }
+  throw Error('Unknown candidate background variant: ' + variant);
+}
+
+export async function splitBackground(kind) {
+  if (kind === 'pinyin') {
+    const bytes = await fs.readFile(path.join(splitArtDir, 'pinyin_single.png'));
+    return validateSplitAsset(bytes, 136, 128, 'Split pinyin background');
+  }
+  if (kind === 'candidate') {
+    const bytes = await fs.readFile(path.join(splitArtDir, 'candidate_single.png'));
+    return validateSplitAsset(bytes, 72, 64, 'Split candidate background');
+  }
+  throw Error('Unknown split background kind: ' + kind);
 }
 
 function encodeSkinIni(bytes) {
@@ -82,25 +126,46 @@ async function collectFrames(files) {
   for (const role of ['status', 'candidate']) {
     files.set(role + '_html/geometry.js', geometryScript(role));
     for (const name of globalThis.SkinScenes.decorAssets) {
-      const decorPath = path.join(path.dirname(candidateArt), 'decor', name);
+      const decorPath = path.join(candidateDir, 'decor', name);
       files.set(role + '_html/decor/' + name, await fs.readFile(decorPath));
     }
   }
+}
+
+export function pagerAssets() {
+  return composePagerAssets();
 }
 
 async function addGeneratedAssets(files) {
   for (const [name, bytes] of assets()) {
     files.set(name, bytes);
   }
-  files.set('candidate-shared.png', await candidateBackground());
-  files.set('candidate-preview.png', candidatePreview(files.get('candidate_html/frames/rest_00.png')));
-
-  const idle = decode(files.get('status_html/frames/status_idle.png'));
-  const status = geometry.status;
+  for (const [name, bytes] of pagerAssets()) {
+    files.set(name, bytes);
+  }
+  for (const [name, bytes] of await loadButtonAssets()) {
+    files.set(name, bytes);
+  }
+  const [h1, v1, v2, pinyinSingle, candidateSingle] = await Promise.all([
+    candidateBackground('h1'),
+    candidateBackground('v1'),
+    candidateBackground('v2'),
+    splitBackground('pinyin'),
+    splitBackground('candidate')
+  ]);
+  files.set('candidate-h1.png', h1);
+  files.set('candidate-v1.png', v1);
+  files.set('candidate-v2.png', v2);
+  files.set('pinyin-single.png', pinyinSingle);
+  files.set('candidate-single.png', candidateSingle);
   files.set(
-    'status.png',
-    picture(status.width, status.height, (p) => paintHalf(p, idle, status.left, status.top))
+    'candidate-preview.png',
+    candidatePreview(files.get('candidate_html/frames/rest_00.png'))
   );
+
+  const idleBytes = files.get('status_html/frames/status_idle.png');
+  const idle = decode(idleBytes);
+  files.set('status.png', statusPreview(idleBytes));
   files.set(
     'preview.png',
     picture(360, 240, (p) => {

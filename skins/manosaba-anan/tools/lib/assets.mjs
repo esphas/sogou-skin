@@ -44,22 +44,5 @@ export function picture(width, height, draw) {
 }
 
 export function assets() {
-  return new Map([
-    [
-      'candidate.png',
-      picture(360, 72, (p) => {
-        p.round(0, 0, 360, 72, 12, [206, 195, 226]);
-        p.round(1, 1, 358, 70, 11, [246, 242, 252]);
-        p.rect(16, 34, 328, 1, [222, 213, 235]);
-      })
-    ],
-    [
-      'vertical.png',
-      picture(180, 192, (p) => {
-        p.round(0, 0, 180, 192, 12, [206, 195, 226]);
-        p.round(1, 1, 178, 190, 11, [246, 242, 252]);
-      })
-    ],
-    ['empty.png', picture(geometry.status.width, geometry.status.height, () => {})]
-  ]);
+  return new Map([['empty.png', picture(geometry.status.width, geometry.status.height, () => {})]]);
 }
