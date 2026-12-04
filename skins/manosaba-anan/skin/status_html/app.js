@@ -138,7 +138,6 @@
     var hit = pointHit(event);
     var button = event.target.closest('.status-button');
     ui.hover(hit || !!button);
-    scene.style.cursor = hit ? 'pointer' : 'default';
     if (hit !== lastHit) {
       lastHit = hit;
       state.hover(hit, now());
@@ -242,19 +241,16 @@
     lastHit = false;
     ui.hover(false);
     state.hover(false, now());
-    scene.style.cursor = 'default';
     render();
   });
 
-  // The artwork paints over the controls; its opaque pixels also win hit testing.
+  // The artwork paints over the controls; its opaque pixels block clicks on occluded buttons.
   skin.addEventListener(
     'click',
     function (event) {
       if (event.detail === 0 || ui.containsPanel(event.target) || !pointHit(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      state.click(now());
-      render();
     },
     true
   );

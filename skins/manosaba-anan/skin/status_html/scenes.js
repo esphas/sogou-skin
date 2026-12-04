@@ -45,7 +45,7 @@
       writingHold: 650,
       directWait: 1000,
       thinkDelay: 5000,
-      sleepDelay: 120000,
+      sleepDelay: 45000,
       thinkCycles: [2, 4],
       waitAgain: [4000, 8000]
     },

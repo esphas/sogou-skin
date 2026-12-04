@@ -56,12 +56,12 @@ test('one-hour active-composition jump resolves fully before the next event', ()
 
 test('free idle never thinks, rests after inactivity and hover leaves to normal', () => {
   const s = createState();
-  assert.equal(s.view(31000).state, 'idle');
-  assert.equal(s.view(120000).state, 'sleepy');
-  s.hover(true, 120100);
-  assert.equal(s.view(120100).state, 'happy');
-  s.hover(false, 120200);
-  assert.equal(s.view(120200).state, 'idle');
+  assert.equal(s.view(44999).state, 'idle');
+  assert.equal(s.view(45000).state, 'sleepy');
+  s.hover(true, 45100);
+  assert.equal(s.view(45100).state, 'happy');
+  s.hover(false, 45200);
+  assert.equal(s.view(45200).state, 'idle');
 });
 
 test('direct English typing opens, continues without restart, then closes', () => {
@@ -119,12 +119,12 @@ test('composition end closes thinking, but recent direct typing remains input', 
   assert.equal(t.view(200).state, 'write');
 });
 
-test('hover and click cannot change any input-mode pose to happy', () => {
+test('hover cannot change any input-mode pose to happy and character click action is removed', () => {
   const s = createState();
+  assert.equal(s.click, undefined);
   s.composition(true, 0);
   s.view(100);
   s.hover(true, 150);
-  s.click(200);
   assert.equal(s.view(300).state, 'rest');
   s.key('Down', 'A', 400);
   assert.equal(s.view(500).state, 'write');

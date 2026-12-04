@@ -16,7 +16,7 @@ function createControls() {
   return { model: SkinControls.create(host, () => {}), commands, writes, pending };
 }
 
-test('language indicator shows A for Caps Lock and follows later language states', () => {
+test('mode indicators retain labels and expose every confirmed image state', () => {
   const span = {};
   const button = {
     dataset: { mode: 'language' },
@@ -38,16 +38,22 @@ test('language indicator shows A for Caps Lock and follows later language states
   try {
     const { model } = createControls();
     const ui = SkinControls.mount(skin, model, () => {});
-    for (const [state, label] of [
-      ['cn', '中'],
-      ['a', 'A'],
-      ['en', '英'],
-      ['a', 'A'],
-      ['cn', '中']
+    for (const [kind, state, label] of [
+      ['language', 'cn', '中'],
+      ['language', 'a', 'A'],
+      ['language', 'en', '英'],
+      ['language', 'a', 'A'],
+      ['language', 'cn', '中'],
+      ['width', 'half', '半'],
+      ['width', 'full', '全'],
+      ['script', 'jian', '简'],
+      ['script', 'fan', '繁']
     ]) {
+      button.dataset.mode = kind;
       model.status(state);
       ui.render();
       assert.equal(span.textContent, label);
+      assert.equal(button.dataset.state, state);
     }
   } finally {
     if (previousDocument === undefined) {
@@ -83,12 +89,23 @@ test('independent confirmed states choose correct target commands', () => {
   assert.equal(model.modes.width, 'full');
 });
 
+test('default settings use large size and auto-hide all indicators except language', () => {
+  const { model } = createControls();
+  assert.deepEqual(model.settings, {
+    size: 'large',
+    hide_language: false,
+    hide_width: true,
+    hide_script: true,
+    hide_more: true
+  });
+});
+
 test('late config reads cannot overwrite freshly chosen settings', () => {
   const { model, pending, writes } = createControls();
   model.load();
-  model.set('hide_script', true);
-  pending.ui_hide_script('0');
-  assert.equal(model.settings.hide_script, true);
+  model.set('hide_script', false);
+  pending.ui_hide_script('1');
+  assert.equal(model.settings.hide_script, false);
 
   model.set('size', 'small');
   pending.ui_size('large');
@@ -98,9 +115,9 @@ test('late config reads cannot overwrite freshly chosen settings', () => {
   assert.equal(model.settings.hide_language, true);
 
   pending.ui_hide_more('garbage');
-  assert.equal(model.settings.hide_more, false);
+  assert.equal(model.settings.hide_more, true);
   assert.deepEqual(writes, [
-    ['ui_hide_script', '1'],
+    ['ui_hide_script', '0'],
     ['ui_size', 'small']
   ]);
 });
@@ -112,4 +129,105 @@ test('removed animation preference is neither read nor written', () => {
   assert.equal('ui_animations' in pending, false);
   model.set('animations', false);
   assert.deepEqual(writes, []);
+});
+
+test('auto-hide delays hiding by 1 second after pointer leaves and cancels on re-enter', () => {
+  const listeners = {};
+  const makeNode = (id) => ({
+    id,
+    dataset: {},
+    hidden: true,
+    contains: () => false,
+    querySelector: () => ({}),
+    querySelectorAll: () => [],
+    addEventListener(type, fn) {
+      listeners[id + ':' + type] = fn;
+    }
+  });
+  const more = makeNode('more');
+  const close = makeNode('close-settings');
+  const panel = makeNode('settings-panel');
+  const skin = { dataset: {}, querySelectorAll: () => [], addEventListener() {} };
+  const previousDocument = globalThis.document;
+  const previousListener = globalThis.addEventListener;
+
+  globalThis.document = {
+    getElementById: (id) =>
+      id === 'settings-panel' ? panel : id === 'more' ? more : id === 'close-settings' ? close : makeNode(id),
+    addEventListener() {}
+  };
+  globalThis.addEventListener = () => {};
+
+  const timers = new Map();
+  let nextId = 1;
+  let scheduledDelays = [];
+  const fakeSetTimeout = (fn, ms) => {
+    const id = nextId++;
+    scheduledDelays.push(ms);
+    timers.set(id, fn);
+    return id;
+  };
+  const fakeClearTimeout = (id) => {
+    timers.delete(id);
+  };
+  const flushTimers = () => {
+    for (const [id, fn] of [...timers.entries()]) {
+      timers.delete(id);
+      fn();
+    }
+  };
+
+  try {
+    const { model } = createControls();
+    const ui = SkinControls.mount(skin, model, () => {}, {
+      setTimeout: fakeSetTimeout,
+      clearTimeout: fakeClearTimeout
+    });
+
+    // Initially hidden without waiting when pointer is outside.
+    assert.equal(skin.dataset.controlsVisible, 'false');
+    assert.equal(timers.size, 0);
+
+    // Entering immediately shows controls.
+    ui.hover(true);
+    assert.equal(skin.dataset.controlsVisible, 'true');
+
+    // Leaving keeps controls visible for 1000ms; repeated hover(false) does not reset timer.
+    ui.hover(false);
+    assert.equal(skin.dataset.controlsVisible, 'true');
+    assert.deepEqual(scheduledDelays, [1000]);
+    ui.hover(false);
+    assert.deepEqual(scheduledDelays, [1000]);
+
+    // Re-entering before 1000ms cancels the hide timer.
+    ui.hover(true);
+    assert.equal(timers.size, 0);
+    assert.equal(skin.dataset.controlsVisible, 'true');
+
+    // Leaving and waiting 1000ms hides controls.
+    ui.hover(false);
+    assert.equal(skin.dataset.controlsVisible, 'true');
+    flushTimers();
+    assert.equal(skin.dataset.controlsVisible, 'false');
+
+    // Opening and closing settings panel also waits 1000ms before hiding.
+    listeners['more:click']();
+    assert.equal(skin.dataset.controlsVisible, 'true');
+    listeners['close-settings:click']();
+    assert.equal(skin.dataset.controlsVisible, 'true');
+    assert.equal(timers.size, 1);
+    flushTimers();
+    assert.equal(skin.dataset.controlsVisible, 'false');
+  } finally {
+    if (previousDocument === undefined) {
+      delete globalThis.document;
+    } else {
+      globalThis.document = previousDocument;
+    }
+    if (previousListener === undefined) {
+      delete globalThis.addEventListener;
+    } else {
+      globalThis.addEventListener = previousListener;
+    }
+  }
 });

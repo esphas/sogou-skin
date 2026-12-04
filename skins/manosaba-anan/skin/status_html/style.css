@@ -97,9 +97,11 @@ button:active {
   border: 0;
   border-radius: 50%;
   padding: 0;
-  background: transparent url("assets/button-circle.svg") center / 100% 100% no-repeat;
+  background: transparent center / 100% 100% no-repeat;
   font-size: 14px;
   line-height: 1;
+  opacity: 1;
+  transition: opacity 220ms ease;
 }
 
 .status-button:hover {
@@ -108,6 +110,49 @@ button:active {
 
 .status-button:active {
   filter: brightness(0.86);
+}
+
+.status-button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#language:not([data-state]),
+.status-button[data-state="cn"] {
+  background-image: url("assets/button-cn.png");
+}
+
+.status-button[data-state="en"] {
+  background-image: url("assets/button-en.png");
+}
+
+.status-button[data-state="a"] {
+  background-image: url("assets/button-a.png");
+}
+
+#width-mode:not([data-state]),
+.status-button[data-state="half"] {
+  background-image: url("assets/button-half.png");
+}
+
+.status-button[data-state="full"] {
+  background-image: url("assets/button-full.png");
+}
+
+#script-mode:not([data-state]),
+.status-button[data-state="jian"] {
+  background-image: url("assets/button-jian.png");
+}
+
+.status-button[data-state="fan"] {
+  background-image: url("assets/button-fan.png");
 }
 
 #language {
@@ -126,6 +171,7 @@ button:active {
 }
 
 #more {
+  background-image: url("assets/button-more.png");
   left: 153px;
   top: 99px;
   font-size: 20px;

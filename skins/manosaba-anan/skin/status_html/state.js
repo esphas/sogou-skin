@@ -47,7 +47,6 @@
       var target = 'write';
       var composing = false;
       var hovering = false;
-      var happyUntil = -Infinity;
       var paused = false;
       var frozen = 0;
       var held = {};
@@ -80,8 +79,8 @@
         return mode === 'idle' || mode === 'happy' || mode === 'sleepy';
       }
 
-      function idleMode(time) {
-        return hovering || time < happyUntil ? 'happy' : 'idle';
+      function idleMode() {
+        return hovering ? 'happy' : 'idle';
       }
 
       function advance(now) {
@@ -107,7 +106,7 @@
             }
           } else if (mode === 'closing') {
             end = start + timing.closing;
-            next = idleMode(end);
+            next = idleMode();
             if (now >= end) lastActivity = end;
           } else if (mode === 'think_enter') {
             end = start + root.SkinAnimation.duration('think_enter');
@@ -120,10 +119,10 @@
             end = start + root.SkinAnimation.duration('think_exit');
             next = target;
           } else if (mode === 'happy' && !hovering) {
-            end = Math.max(start, happyUntil);
-            next = 'idle';
+            enter('idle', now);
+            continue;
           } else if (mode === 'idle') {
-            if (hovering || now < happyUntil) {
+            if (hovering) {
               enter('happy', now);
               continue;
             }
@@ -209,20 +208,9 @@
           if (paused) return;
           advance(now);
           hovering = !!active;
-          if (!active) happyUntil = -Infinity;
           if (freeMode()) {
             lastActivity = now;
-            enter(idleMode(now), now);
-          }
-        },
-
-        click: function (now) {
-          if (paused) return;
-          advance(now);
-          if (freeMode()) {
-            lastActivity = now;
-            happyUntil = now + 900;
-            enter('happy', now);
+            enter(idleMode(), now);
           }
         },
 
@@ -247,7 +235,7 @@
           } else {
             paused = false;
             hovering = false;
-            happyUntil = lastKey = -Infinity;
+            lastKey = -Infinity;
             lastActivity = lastInput = now;
             nextThinkAt = now + thinkMs;
             enter(composing ? 'rest' : 'idle', now);

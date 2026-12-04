@@ -140,34 +140,46 @@ try {
     await click('more');
   });
 
-  await check('small size scales character and its side buttons to eighty percent', async () => {
-    const before = await inside("d.getElementById('character').getBoundingClientRect().width");
+  await check('default size is large and toggles cleanly to small (80%)', async () => {
+    const initial = await inside(
+      "({size:d.getElementById('skin').dataset.size,image:d.getElementById('character').getBoundingClientRect().width,button:d.getElementById('more').getBoundingClientRect().width,hide:[...d.querySelectorAll('.status-button')].map(b=>b.dataset.autoHide)})"
+    );
+    assert.equal(initial.size, 'large');
+    assert.ok(Math.abs(initial.button - 30) < 0.01);
+    assert.deepEqual(initial.hide, ['false', 'true', 'true', 'true']);
+
     await clickSetting('size');
-    const size = await inside(
+    const small = await inside(
       "({image:d.getElementById('character').getBoundingClientRect().width,button:d.getElementById('more').getBoundingClientRect().width})"
     );
-    assert.ok(Math.abs(size.image / before - 0.8) < 0.001);
-    assert.ok(Math.abs(size.button - 24) < 0.01);
+    assert.ok(Math.abs(small.image / initial.image - 0.8) < 0.001);
+    assert.ok(Math.abs(small.button - 24) < 0.01);
   });
 
-  await check('four auto-hide settings follow pointer hover and menu visibility', async () => {
-    for (const key of ['hide_language', 'hide_width', 'hide_script', 'hide_more']) {
-      await clickSetting(key);
-    }
+  await check('four auto-hide settings delay hiding by 1s and fade with pointer hover and menu visibility', async () => {
+    await clickSetting('hide_language');
     await click('close-settings');
     await inside("d.getElementById('scene').dispatchEvent(new w.MouseEvent('mouseleave'))");
     const opacity = () =>
       inside("[...d.querySelectorAll('.status-button')].map(b=>w.getComputedStyle(b).opacity)");
+    assert.equal(await inside("d.getElementById('skin').dataset.controlsVisible"), 'true');
+    assert.deepEqual(await opacity(), ['1', '1', '1', '1']);
+
+    await sleep(1350);
+    assert.equal(await inside("d.getElementById('skin').dataset.controlsVisible"), 'false');
     assert.deepEqual(await opacity(), ['0', '0', '0', '0']);
 
     await inside(
       "(()=>{const r=d.getElementById('character').getBoundingClientRect();d.getElementById('scene').dispatchEvent(new w.MouseEvent('mousemove',{clientX:r.left+r.width/2,clientY:r.top+r.height/2}));})()"
     );
+    assert.equal(await inside("d.getElementById('skin').dataset.controlsVisible"), 'true');
+    await sleep(300);
     assert.deepEqual(await opacity(), ['1', '1', '1', '1']);
 
     await inside(
       "d.getElementById('scene').dispatchEvent(new w.MouseEvent('mouseleave')),d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true})),d.getElementById('language').focus()"
     );
+    await sleep(1350);
     assert.deepEqual(await opacity(), ['0', '0', '0', '0']);
 
     await click('more');

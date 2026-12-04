@@ -81,7 +81,7 @@ try {
     await send('advance', { ms: 6000 });
     await sleep(60);
     assert.equal((await skinData()).state, 'idle');
-    await send('advance', { ms: 120000 });
+    await send('advance', { ms: 45000 });
     await sleep(60);
     assert.equal((await skinData()).state, 'sleepy');
     await reset();
