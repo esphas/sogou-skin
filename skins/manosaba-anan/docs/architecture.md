@@ -1,4 +1,4 @@
-# 安安皮肤架构与扩展开发指南（v0.7）
+# 安安皮肤架构与扩展开发指南（v1.0）
 
 本文档说明 `manosaba-anan` 的运行时模块划分、几何裁剪规格、动画参数配置、状态栏控件协议与候选框合成机制。
 
@@ -18,8 +18,9 @@
 | `skin/status_html/app.js` | 状态栏主时钟（约 30fps / 33ms 上限）、事件调度与快照广播 |
 | `skin/candidate_html/follower.js` | 候选窗同步角色（无独立时钟，直接渲染主角色广播快照） |
 | `tools/lib/geometry.mjs` | 源图边界校验、固定用途裁剪及运行时 `geometry.js` 生成 |
-| `tools/lib/candidate.mjs` | 活页本底图与 16px 螺旋线圈的 Alpha 合成及静态候选预览生成 |
-| `tools/lib/assets.mjs` | 占位图标、`status.png` 与 `H2`/`V2` 基础底图生成 |
+| `tools/lib/buttons.mjs` | 240×240 按钮圆底与 8 枚字形母版的安全区校验、Alpha 合成与 60×60 下采样 |
+| `tools/lib/candidate.mjs` | 三档活页本底图合成、14×16 四态翻页箭头与 3× 高 DPI 角色预览图生成 |
+| `tools/lib/assets.mjs` | 透明占位图 `empty.png` 与轻量光栅绘制器 `picture()` |
 | `tools/lib/resources.mjs` | 统一资源收集、UTF-16LE `skin.ini` 编码与派生资源生成（供 `build`、`stage`、`serve` 共用） |
 | `tools/checks/` | CDP 浏览器端到端验收脚本（`harness.mjs` 公共夹具 + `main` / `controls` / `controls-pointer` / `startup`） |
 
@@ -75,24 +76,31 @@
 
 ## 4. 状态栏控件与鼠标交互（`skin/status_html/controls.js`）
 
-- **布局层级**：四个黑框白底圆形按钮（底图 `assets/button-circle.svg`）位于角色图层后方，左上/右上/左下/右下依次为：中英（`language`）、全半（`width-mode`）、简繁（`script-mode`）、更多（`more`）。
-- **逐帧 Alpha 遮挡**：仅按钮未被角色不透明像素覆盖的露出区域响应按钮点击；覆盖区域由角色接管。
+- **布局层级**：四个奶白底、薰衣草边框圆形按钮位于角色图层后方，左上/右上/左下/右下依次为：中英（`language`）、全半（`width-mode`）、简繁（`script-mode`）、更多（`more`）。`tools/lib/buttons.mjs` 只读读取 `art/production/buttons/masters/` 的共用底图与八个 240×240 字形母版，校验透明安全区后合成、4× 下采样为 `assets/button-{cn,en,a,half,full,jian,fan,more}.png`（60×60）。构建与预览使用同一生成器；修改母版后需重启预览服务。CSS 根据 `data-state` 选图，原文字保留供辅助技术读取，悬停/按下沿用亮度滤镜。
+- **逐帧 Alpha 遮挡**：仅按钮未被角色不透明像素覆盖的露出区域响应按钮点击；被角色不透明像素覆盖的点击会被拦截，不再穿透触发身后按钮。
 - **原生模式回报**：
   - 点击按钮仅经 `fi_btn_click` 发送目标命令（`cn` / `en` / `full` / `half` / `jian` / `fan`），UI 显示严格等待宿主 `ImeStatusInit` / `ImeStatusChange` 回报更新。
   - 收到大写锁定状态 `a` 时中英按钮显示 `A`。
 - **5 项持久化设置**（经 `fi_set_var` / `fi_get_var` 读写，键名前缀 `ui_`）：
   - `size`：`large`（默认 148×164）或 `small`（角色与按钮同步缩放至 80%，宿主窗口保持 184×168 容纳设置面板）。
-  - `hide_language` / `hide_width` / `hide_script` / `hide_more`：默认 `false`；启用后需悬浮在角色不透明区域/按钮或打开面板时显现。
+  - `hide_language`（默认 `false`）与 `hide_width` / `hide_script` / `hide_more`（默认 `true`）：启用后悬浮在角色不透明区域/按钮或打开面板时立即淡入显现，鼠标离开或关闭面板后延迟 `1000ms` 再淡出隐藏（延迟期间重新移入会取消隐藏）。
   - 已保存的异步读取不会覆盖用户刚刚修改的新值；旧配置项 `ui_animations` 已废弃，既不读取也不写入。
 - **纯鼠标交互约束**：全部按钮 `tabIndex = -1`、无自动聚焦、无焦点轮廓/阴影、不拦截 `Tab` 或 `Escape`；点击关闭按钮、更多按钮、面板外区域或窗口失焦时关闭面板。
 
 ---
 
-## 5. 候选框背景合成（`tools/lib/candidate.mjs`）
+## 5. 候选框背景合成与三档蝴蝶结配置（`tools/lib/candidate.mjs`）
 
-- `H1` 与 `V1` 共用构建期内存合成的 `candidate-shared.png`（由 `art/production/candidate/candidate_notebook_shared.png` 136×128 底图 + `candidate_spiral_tile.png` 16×16 线圈按 `x = 8, 24, 40`、`y = 42` Alpha 叠加生成）。
-- `skin.ini` 切片参数：
-  - `layout_horizontal=1,40,80`（左固定 40px、中段 16px 周期平铺、右固定 80px）
-  - `layout_vertical=0,92,28`（顶固定 92px、中段 8px 拉伸、底固定 28px）
-  - `pinyin_marge=60,0,24,112`、`zhongwen_marge=0,28,24,112`
-- `H2` / `V2` 当前使用 `tools/lib/assets.mjs` 生成的基础静态圆角底图（`candidate.png` / `vertical.png`）。
+所有候选框底图均为零 H5 纯静态 PNG，左侧蝴蝶结按框体高度分三档布置（在构建期基于 `art/production/candidate/` 的 4× 透明源图层内存合成并高精度下采样至 1×，不修改源图）：
+
+- **档位 1（较矮 / 单行：左上角带星长缎带深色结）**：直接复用 `art/production/candidate/split/` 正式单行底图：
+  - `pinyin-single.png`（`136 × 128`，用于 `Scheme_H2` / `Scheme_V2` 拼音窗）：`pinyin_layout_horizontal=1,40,80`、`pinyin_layout_vertical=0,96,28`、`pinyin_marge=84,24,24,112`，经 `comp_flash0=candidate_html` 挂载右下同步角色（`100 × 102`，`0,0,0,0,0,2,0,2,5,0`）。
+  - `candidate-single.png`（`72 × 64`，用于 `Scheme_H2` 横排候选窗）：`zhongwen_layout_horizontal=1,40,16`、`zhongwen_layout_vertical=0,32,28`、`zhongwen_marge=20,24,24,48`，不挂角色。
+- **档位 2（高度适中 / 双行：左上浅色结 + 左下缎带结）**：
+  - `candidate-h1.png`（`136 × 128`，用于 `Scheme_H1` 横排合窗）：左上角 1 枚浅色结（`bow_white`），左下角 1 枚带星长缎带深色结（`bow_navy_star`，长缎带自然垂出封面底沿进入底部 16px 透明留白区，零裁边）。
+  - 切片：`layout_horizontal=1,40,80`、`layout_vertical=0,86,36`（`y=[86,92)` 6px 均质拉伸带）；文字边距：`pinyin_marge=56,5,24,112`、`zhongwen_marge=0,27,24,138`；`flash0=candidate_html` 挂载右下同步角色。
+- **档位 3（较高 / 竖排多行：左上竖排 `浅 - 深 - 深` 3 枚微错位结 + 左下缎带结）**：
+  - `candidate-v1.png`（`136 × 164`，用于 `Scheme_V1` 竖排合窗）：`layout_horizontal=1,40,80`、`layout_vertical=0,108,48`（`y=[108,116)` 8px 均质拉伸带）；文字边距：`pinyin_marge=58,6,24,112`、`zhongwen_marge=0,28,24,138`；左上按 `浅 - 深 - 深` 排布三枚轻微不同角度与横坐标的蝴蝶结（`bow_white` + `bow_polka` × 2），左下放 `bow_navy_star` 缎带结；`flash0=candidate_html` 挂载右下同步角色。
+  - `candidate-v2.png`（`72 × 124`，用于 `Scheme_V2` 竖排候选窗）：`zhongwen_layout_horizontal=1,40,16`、`zhongwen_layout_vertical=0,68,48`（`y=[68,76)` 8px 均质拉伸带）、`zhongwen_marge=20,24,24,48`；同款左上 `浅 - 深 - 深` + 左下缎带结，右端完整收边、不挂角色。
+- **紧凑自绘翻页箭头（`composePagerAssets()`）**：构建期以 4× 超采样生成 8 张 `14 × 16` RGBA PNG（`pageup-{on,hover,down,off}.png` 与 `pagedown-{on,hover,down,off}.png`），通过 `pageup_*`/`pagedown_*`（合窗）与 `cand_pageup_*`/`cand_pagedown_*`（分窗）锚定于纸面右下角，同时接管并隐藏原生翻页、展开、分隔线与三横线菜单四件套。
+- **3× 高 DPI 静态回退预览（`rolePreview()`）**：`candidate-preview.png`（`300 × 306`）与 `status.png`（`552 × 504`）均按 3× 生成，规避搜狗 `UIPlugin.dll` `DrawPreview` 只缩不放导致的 125%–300% DPI 首次展开角色偏小问题。

@@ -21,7 +21,7 @@ Windows 搜狗拼音输入法 H5 动态皮肤开发工作区（npm workspaces）
 | `research/` | 搜狗 PC H5 皮肤平台架构、SDK 协议、布局与签名调研结论 | [research/README.md](research/README.md) |
 | `tests/` | 根目录公共工具库单元测试 | — |
 
-> 生成产物与本机运行状态（`**/dist/`、`**/stage-*/`、`**/verification/`、`state/`）已由 `.gitignore` 忽略，不作为源文件编辑。
+> 生成产物与本机运行状态（`**/dist/`、`**/stage/`、`**/verification/`、`state/`）已由 `.gitignore` 忽略，不作为源文件编辑。
 
 ### 皮肤列表
 
@@ -36,7 +36,7 @@ Windows 搜狗拼音输入法 H5 动态皮肤开发工作区（npm workspaces）
 ```powershell
 npm test           # 运行根目录及全部皮肤的单元测试
 npm run dev        # 启动默认皮肤的本地预览台
-npm run stage      # 为全部皮肤生成开放目录（skins/<id>/stage-*/）
+npm run stage      # 为全部皮肤生成开放目录（skins/<id>/stage/）
 npm run build      # 构建全部皮肤的未签名皮肤包（skins/<id>/dist/*.ssf 及配套开发模式开关脚本）
 ```
 
@@ -68,7 +68,7 @@ npm run build      # 构建全部皮肤的未签名皮肤包（skins/<id>/dist/*
    ```
    安装后会调用本机已注册的搜狗 `.ssf` 安装器，随后请在真实输入框中目测核对显示与交互。
 
-> 随 `.ssf` 分发给终端用户时，构建产物 `dist/` 会附带 `enable-h5-dev-mode.cmd` 与 `disable-h5-dev-mode.cmd`（直接右键「以管理员身份运行」即可开启/关闭，无备份文件依赖）。未签名 H5 皮肤不适用于关闭开发者模式的普通公开分发，详见 [证书与分发调研结论](research/sogou/certificate-and-distribution.md)。
+> 随 `.ssf` 分发给终端用户时，构建产物 `dist/` 会附带 `安装说明.txt`、`enable-h5-dev-mode.cmd`、`disable-h5-dev-mode.cmd`（直接右键「以管理员身份运行」即可开启/关闭，无备份文件依赖）以及整合上述四项的分发压缩包 `*.zip`。未签名 H5 皮肤不适用于关闭开发者模式的普通公开分发，详见 [证书与分发调研结论](research/sogou/certificate-and-distribution.md)。
 
 ---
 

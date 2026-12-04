@@ -1,7 +1,9 @@
 node_modules/
 .codegraph/
+.context/
 state/
 **/dist/
+**/stage/
 **/stage-*/
 **/verification/
 *.log

@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { prepare, root, frameRoot } from './lib/resources.mjs';
 
 const files = await prepare();
-const outDir = path.join(root, 'stage-anan');
+const outDir = path.join(root, 'stage');
+await fs.rm(outDir, { recursive: true, force: true });
 
 for (const [name, bytes] of files) {
   const file = path.join(outDir, name);
