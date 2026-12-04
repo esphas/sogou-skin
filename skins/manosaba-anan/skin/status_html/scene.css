@@ -1,0 +1,28 @@
+.decor-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.decor-back {
+  z-index: 0;
+}
+
+#character {
+  z-index: 1;
+}
+
+.decor-front {
+  z-index: 2;
+}
+
+.decor-piece {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}

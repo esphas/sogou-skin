@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script src="geometry.js"></script>
+  <link rel="stylesheet" href="scene.css">
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: var(--width);
+      height: var(--height);
+      overflow: hidden;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    #scene {
+      position: relative;
+      width: var(--width);
+      height: var(--sceneHeight);
+    }
+
+    #character {
+      position: absolute;
+      left: var(--left);
+      top: var(--top);
+      display: block;
+      width: var(--imageWidth);
+      height: var(--imageHeight);
+    }
+
+    #failure {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 3;
+      padding: 6px;
+      background: #fff3f5;
+      color: #74283c;
+      font: 10px sans-serif;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body data-ready="false" data-sync="waiting">
+  <div id="scene">
+    <img id="character" src="frames/rest_00.png">
+  </div>
+  <div id="failure" hidden>候选角色素材加载失败</div>
+
+  <script src="scenes.js"></script>
+  <script src="animation.js"></script>
+  <script src="state.js"></script>
+  <script src="bridge.js"></script>
+  <script src="renderer.js"></script>
+  <script src="follower.js"></script>
+</body>
+</html>

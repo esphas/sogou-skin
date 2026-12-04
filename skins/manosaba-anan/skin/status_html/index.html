@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安安 · 写字陪伴</title>
+  <script src="geometry.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scene.css">
+</head>
+<body>
+  <main id="skin" data-state="idle" data-ready="false" data-size="large" data-controls-visible="false">
+    <div id="scene">
+      <div id="status-controls">
+        <button type="button" tabindex="-1" id="language" class="status-button" data-mode="language">
+          <span>中</span>
+        </button>
+        <button type="button" tabindex="-1" id="width-mode" class="status-button" data-mode="width">
+          <span>半</span>
+        </button>
+        <button type="button" tabindex="-1" id="script-mode" class="status-button" data-mode="script">
+          <span>简</span>
+        </button>
+        <button type="button" tabindex="-1" id="more" class="status-button" title="更多设置">
+          <span>+</span>
+        </button>
+      </div>
+
+      <button type="button" tabindex="-1" id="pet">
+        <img id="character" src="frames/status_idle.png" draggable="false">
+      </button>
+    </div>
+
+    <section id="settings-panel" hidden>
+      <header>
+        <strong>设置</strong>
+        <button type="button" tabindex="-1" id="close-settings" title="关闭">×</button>
+      </header>
+
+      <div class="setting-row">
+        <span>角色大小</span>
+        <button type="button" tabindex="-1" id="character-size" data-setting="size">大</button>
+      </div>
+
+      <fieldset>
+        <legend>状态自动隐藏</legend>
+        <div class="setting-row">
+          <span>中文 / 英文</span>
+          <button type="button" tabindex="-1" data-setting="hide_language" data-checked="false">关</button>
+        </div>
+        <div class="setting-row">
+          <span>简体 / 繁体</span>
+          <button type="button" tabindex="-1" data-setting="hide_script" data-checked="false">关</button>
+        </div>
+        <div class="setting-row">
+          <span>全角 / 半角</span>
+          <button type="button" tabindex="-1" data-setting="hide_width" data-checked="false">关</button>
+        </div>
+        <div class="setting-row">
+          <span>更多菜单</span>
+          <button type="button" tabindex="-1" data-setting="hide_more" data-checked="false">关</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <div id="load-error" hidden></div>
+  </main>
+
+  <script src="scenes.js"></script>
+  <script src="animation.js"></script>
+  <script src="state.js"></script>
+  <script src="hit.js"></script>
+  <script src="bridge.js"></script>
+  <script src="renderer.js"></script>
+  <script src="controls.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

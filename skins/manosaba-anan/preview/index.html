@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安安 · 皮肤开发台</title>
+  <link rel="stylesheet" href="/preview/preview.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">ANAN / SKIN STUDIO</div>
+      <h1>安安的写字时间<span>23 FRAMES</span></h1>
+      <p>抱本、落笔、思考。在这里检查每一次切换。</p>
+    </header>
+
+    <section class="workspace">
+      <div class="stage">
+        <div class="stage-label">状态栏预览 <span>184 × 168</span></div>
+        <div class="pet-wrap" id="surface" data-bg="light">
+          <iframe id="skin-frame" src="/skin/status_html/index.html"></iframe>
+        </div>
+
+        <div class="display-controls">
+          <label>
+            背景
+            <select id="background">
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+              <option value="check">棋盘</option>
+            </select>
+          </label>
+          <label>
+            比例
+            <select id="scale">
+              <option value="1">100%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          候选布局
+          <select id="candidate-layout">
+            <option value="horizontal">横排合并</option>
+            <option value="vertical">竖排合并</option>
+          </select>
+        </label>
+
+        <p id="candidate-empty" class="hint">当前无候选框</p>
+
+        <div class="candidate" id="candidate-preview" hidden>
+          <canvas class="candidate-background"></canvas>
+          <div class="candidate-text">
+            <span>ni hao</span>
+            <div><b>1. 你好</b>　2. 你号　3. 拟好</div>
+          </div>
+          <iframe id="candidate-frame" src="/skin/candidate_html/index.html"></iframe>
+        </div>
+
+        <p class="stage-note">移入角色打招呼 · 两侧按钮切换输入状态与设置</p>
+      </div>
+
+      <aside>
+        <div class="eyebrow">EVENT PLAYGROUND</div>
+        <h2>让安安动起来</h2>
+
+        <div class="keys">
+          <button type="button" data-key="A"><kbd>A</kbd> 写字</button>
+          <button type="button" data-key="Space"><kbd>Space</kbd> 写字</button>
+          <button type="button" data-key="Enter"><kbd>Enter</kbd> 写字</button>
+          <button type="button" data-key="Backspace"><kbd>⌫</kbd> 写字</button>
+        </div>
+
+        <label for="typing">连续打字</label>
+        <input id="typing" autocomplete="off" placeholder="在这里输入，观察落笔节奏…">
+        <p class="hint">自由态静置休息；组合输入中停键 5 秒思考。Ctrl / Alt 等控制键不写字，Backspace / Enter 写字。</p>
+
+        <div class="composition-controls">
+          <label><input type="checkbox" id="composition"> 组合输入未提交</label>
+          <label><input type="checkbox" id="candidate-visible"> 显示候选框</label>
+        </div>
+
+        <div class="timeline">
+          <button type="button" data-advance="30000">快进 30 秒</button>
+          <button type="button" data-advance="90000">快进 90 秒</button>
+          <button type="button" id="pause" data-paused="false">暂停</button>
+          <button type="button" id="reset">重新开始</button>
+        </div>
+
+        <div class="readout"><span>当前状态</span><strong id="state">加载中</strong></div>
+        <div class="readout"><span>当前图片</span><strong id="frame-name">—</strong></div>
+        <div class="readout"><span>输入状态</span><strong id="composition-state">自由态</strong></div>
+        <div class="readout"><span>素材</span><strong id="assets">0 / 23</strong></div>
+
+        <p class="notice">此页模拟事件与时钟。Windows 输入法内的事件投递及显示缩放仍需实机验证。快进只用于本页调试。</p>
+      </aside>
+    </section>
+
+    <section class="gallery-section">
+      <h2>当前素材 · 直接读取绘制文件夹</h2>
+      <p class="hint">替换 production/frames 后刷新此页。以下缩略图与运行使用同一批文件。</p>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <footer>
+      <span>HTML / CSS / JavaScript</span>
+      <span>素材保持开放 · 单帧翻本过渡</span>
+    </footer>
+  </main>
+
+  <script src="/skin/status_html/scenes.js"></script>
+  <script src="/skin/status_html/animation.js"></script>
+  <script src="/skin/status_html/state.js"></script>
+  <script type="module" src="/preview/preview.js"></script>
+</body>
+</html>
