@@ -1,0 +1,11 @@
+【简略版】
+右键 enable-h5-dev-mode.cmd，以管理员权限执行。
+然后双击皮肤 ssf 文件，安装并启用。
+
+【详细版】
+该皮肤使用了 H5 技术制作。
+正常而言，只有通过皮肤商城发布的皮肤才支持该技术。
+除非启用搜狗输入法的开发者模式，才允许加载未经过商城验证的 H5 皮肤。
+随附的 enable-h5-dev-mode.cmd 和 disable-h5-dev-mode.cmd 分别用于打开和关闭开发者模式。
+你也可以手动操作，该开关位于注册表中：
+  HKLM\SOFTWARE\SogouInput\H5DevEnable

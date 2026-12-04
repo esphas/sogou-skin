@@ -21,12 +21,20 @@ function paethPredictor(left, up, upLeft) {
   return distUp <= distUpLeft ? up : upLeft;
 }
 
-// Encode non-interlaced RGBA8 PNG with unfiltered scanlines for deterministic bytes.
+// Encode non-interlaced RGBA8 PNG with deterministic Paeth filtering and max lossless compression.
 export function encode(width, height, pixels) {
   const stride = width * 4;
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
-    pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    const outRow = y * (stride + 1);
+    const row = y * stride;
+    raw[outRow] = 4; // Paeth filter
+    for (let x = 0; x < stride; x++) {
+      const left = x >= 4 ? pixels[row + x - 4] : 0;
+      const up = y > 0 ? pixels[row - stride + x] : 0;
+      const upLeft = y > 0 && x >= 4 ? pixels[row - stride + x - 4] : 0;
+      raw[outRow + 1 + x] = (pixels[row + x] - paethPredictor(left, up, upLeft)) & 255;
+    }
   }
 
   const ihdr = Buffer.alloc(13);
@@ -38,7 +46,7 @@ export function encode(width, height, pixels) {
   return Buffer.concat([
     PNG_SIGNATURE,
     makeChunk('IHDR', ihdr),
-    makeChunk('IDAT', deflateSync(raw)),
+    makeChunk('IDAT', deflateSync(raw, { level: 9 })),
     makeChunk('IEND', Buffer.alloc(0))
   ]);
 }
