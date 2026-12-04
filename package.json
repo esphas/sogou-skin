@@ -1,0 +1,18 @@
+{
+  "name": "sogou-skin-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "搜狗皮肤开发工作区",
+  "workspaces": [
+    "skins/*"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "stage": "npm run stage --workspaces --if-present",
+    "dev": "npm run dev --workspace=manosaba-anan"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
