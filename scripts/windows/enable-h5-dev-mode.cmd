@@ -1,7 +1,13 @@
 @echo off
 setlocal
+if defined __SOGOU_UTF8 goto :main
 chcp 65001 >nul
+set "__SOGOU_UTF8=1"
+set "__SELF=%~f0"
+cmd /d /c ""%%__SELF%%""
+exit /b %errorlevel%
 
+:main
 set "KEY=HKLM\SOFTWARE\SogouInput"
 set "VALUE=H5DevEnable"
 
