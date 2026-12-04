@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="icon" href="data:,"><title>分窗口单行框素材</title><style>body{margin:24px;font:14px "Microsoft YaHei";background:#f5f3f8;color:#393047}h1{font-size:24px}h2{font-size:16px}p{line-height:1.8}section{border:1px solid #ccc2d7;border-radius:10px;padding:16px;margin:16px 0;overflow:auto}.dark{background:#23232c;color:#eee}.pair{margin-bottom:18px}.pair canvas{display:block}label{margin-right:16px}input{vertical-align:middle}canvas{display:block}small{color:#80708c}</style>
+<h1>分窗口 · 两个单行活页本</h1><p>两块纸面同高36px。安安只在拼音框右侧；候选框右端完整收边。此页使用新导出PNG，不是搜狗实装。</p>
+<section><h2>浅底：短输入与长输入</h2><div id="light"></div></section>
+<section class="dark"><h2>深底：候选框独立变宽</h2><div id="dark"></div></section>
+<section><h2>调整宽度与角色姿势</h2><label>拼音 <input id="pw" type="range" min="260" max="760" value="360"></label><label>候选 <input id="cw" type="range" min="260" max="900" value="520"></label><label>姿势 <select id="pose"></select></label><div id="live"></div></section>
+<script>(async()=>{
+const load=src=>new Promise((ok,no)=>{let i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(Error(src));i.src=src});
+const names=['status_open_00.png',...['rest:3','write:6','think_enter:2','think:3','think_exit:2'].flatMap(s=>{let [p,n]=s.split(':');return Array.from({length:+n},(_,i)=>p+'_0'+i+'.png')})];
+const [py,ca,moon,star,sparkle,...frames]=await Promise.all([load('pinyin_single.png'),load('candidate_single.png'),...['charm_moon','charm_star5','charm_sparkle4'].map(n=>load('decor/'+n+'.png')),...names.map(n=>load('../../frames/'+n))]);
+function draw(kind,w,frame,withText=true){const pin=kind==='pinyin',h=pin?128:64,src=pin?py:ca,right=pin?80:16,top=pin?76:12;let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');
+ const count=w<300?1:w<460?2:w<680?3:4,usable=Math.max(60,w-(pin?184:80));
+ const choices=[[moon,.22,14,-13],[sparkle,.53,11,8],[star,.78,12,-8],[sparkle,.43,10,11]];
+ for(let i=0;i<count;i++){const [im,f,size,angle]=choices[i],x=32+usable*f,y=i%2?h-20:top-size+4;g.save();g.translate(x,y+size/2);g.rotate(angle*Math.PI/180);g.drawImage(im,-size/2,-size/2,size,size);g.restore()}
+ g.drawImage(src,0,0,40,h,0,0,40,h);for(let x=40;x<w-right;x+=16){let n=Math.min(16,w-right-x);g.drawImage(src,40,0,n,h,x,0,n,h)}g.drawImage(src,56,0,right,h,w-right,0,right,h);
+ if(withText){g.font='16px Microsoft YaHei';g.textBaseline='top';g.fillStyle=pin?'#756482':'#392e43';g.save();g.beginPath();g.rect(24,pin?84:20,w-24-(pin?144:56),20);g.clip();g.fillText(pin?(w>440?'xia mu an an de xie zi shi jian':'xia mu an an'):(w>600?'1.夏目安安  2.夏目  3.安安  4.安静  5.安排  6.安心  7.安稳':'1.安安  2.安静  3.安排'),24,pin?84:20);g.restore();if(!pin){g.fillStyle='#81758e';g.fillText('▾',w-47,20);g.fillText('☰',w-26,20)}}
+ if(pin)g.drawImage(frame,w-160,14,160,120);return c;
+}
+function pair(pw,cw,i){const d=document.createElement('div');d.className='pair';let label=document.createElement('small');label.textContent='拼音 '+pw+'×128 ／ 候选 '+cw+'×64';d.append(label,draw('pinyin',pw,frames[i]),draw('candidate',cw,frames[i]));return d}
+document.getElementById('light').append(pair(360,420,4),pair(520,760,12));document.getElementById('dark').append(pair(320,600,1));
+names.forEach((n,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=n;document.getElementById('pose').append(opt)});document.getElementById('pose').value=4;
+function update(){document.getElementById('live').replaceChildren(pair(+document.getElementById('pw').value,+document.getElementById('cw').value,+document.getElementById('pose').value))}
+for(const id of ['pw','cw','pose'])document.getElementById(id).oninput=update;update();window.splitPreview={ready:true,frames:frames.length,draw,pair};document.body.dataset.ready='true';
+})().catch(e=>{document.body.dataset.error=String(e);throw e});</script></html>

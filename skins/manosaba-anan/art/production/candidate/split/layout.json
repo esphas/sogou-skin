@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "status": "material-ready; not installed",
+  "pixelFormat": "RGBA8 sRGB non-interlaced",
+  "masterScale": 4,
+  "baked": [
+    "paper",
+    "cover",
+    "one top-left navy ribbon bow",
+    "spiral units"
+  ],
+  "excluded": [
+    "character",
+    "text",
+    "native buttons",
+    "width-dependent charms"
+  ],
+  "pinyin": {
+    "file": "pinyin_single.png",
+    "sourceSize": [
+      136,
+      128
+    ],
+    "horizontal": [
+      1,
+      40,
+      80
+    ],
+    "vertical": [
+      0,
+      96,
+      28
+    ],
+    "paperTop": 76,
+    "coverBottom": 112,
+    "textMargins": [
+      84,
+      24,
+      24,
+      144
+    ],
+    "character": {
+      "source": "../../frames/",
+      "viewport": [
+        160,
+        128
+      ],
+      "image": [
+        160,
+        120
+      ],
+      "top": 14,
+      "anchor": "bottom-right",
+      "synchronized": true
+    }
+  },
+  "candidate": {
+    "file": "candidate_single.png",
+    "sourceSize": [
+      72,
+      64
+    ],
+    "horizontal": [
+      1,
+      40,
+      16
+    ],
+    "vertical": [
+      0,
+      32,
+      28
+    ],
+    "paperTop": 12,
+    "coverBottom": 48,
+    "textMargins": [
+      20,
+      24,
+      24,
+      56
+    ],
+    "character": null
+  },
+  "charms": {
+    "widthThresholds": [
+      300,
+      460,
+      680
+    ],
+    "counts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "maxCount": 4,
+    "drawBeforeFrame": true,
+    "fixedAngles": true,
+    "sprites": [
+      "decor/charm_moon.png",
+      "decor/charm_star5.png",
+      "decor/charm_sparkle4.png"
+    ],
+    "placement": "See preview.html: sparse positions inside horizontal usable range, top/bottom staggered; never bake into repeat strip."
+  }
+}
