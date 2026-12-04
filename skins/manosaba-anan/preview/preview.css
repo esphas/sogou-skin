@@ -96,8 +96,9 @@ iframe {
 
 .display-controls {
   display: flex;
-  gap: 20px;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  margin-bottom: 14px;
 }
 
 .display-controls label {
@@ -113,21 +114,48 @@ iframe {
   margin: 18px 0 0;
 }
 
-/* 候选框预览 */
+/* 候选框预览（合窗口与分窗口） */
 .candidate {
   position: relative;
   width: max-content;
-  min-width: 360px;
+  min-width: 240px;
   min-height: 128px;
-  padding: 60px 112px 28px 24px;
+  padding: 56px 138px 27px 24px;
   border: 0;
   border-radius: 0;
   background: transparent;
   font-size: 14px;
 }
 
-.candidate[hidden] {
+.candidate[data-layout="vertical"]:not(.candidate-single):not(.candidate-pinyin) {
+  min-height: 164px;
+  padding: 58px 138px 28px 24px;
+}
+
+.candidate[hidden],
+.split-preview[hidden] {
   display: none;
+}
+
+.split-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.candidate-pinyin {
+  min-height: 128px;
+  padding: 84px 112px 24px 24px;
+}
+
+.candidate-single {
+  min-width: 72px;
+  min-height: 64px;
+  padding: 20px 48px 24px 24px;
+}
+
+.candidate-single[data-layout="vertical"] {
+  min-height: 124px;
 }
 
 .candidate-background {
@@ -143,21 +171,98 @@ iframe {
   font-size: 16px;
   white-space: nowrap;
   line-height: 20px;
+  overflow: hidden;
 }
 
 .candidate-text > span {
   display: block;
   padding: 0;
-  margin: 0;
+  margin: 0 0 5px;
   border: 0;
   color: #746285;
+}
+
+.candidate[data-layout="vertical"] .candidate-text > span {
+  margin-bottom: 6px;
+}
+
+.candidate-pinyin .candidate-text > span {
+  margin-bottom: 0;
 }
 
 .candidate b {
   color: #7052a5;
 }
 
-.candidate iframe {
+.candidate-pager {
+  position: absolute;
+  bottom: 29px;
+  width: 14px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 14px 16px;
+}
+
+.candidate-pager:hover {
+  background-color: transparent;
+}
+
+.candidate-pager:disabled {
+  cursor: default;
+}
+
+.candidate-pager-up {
+  right: 118px;
+  background-image: url('/skin/pageup-on.png');
+}
+
+.candidate-pager-up:hover:not(:disabled) {
+  background-image: url('/skin/pageup-hover.png');
+}
+
+.candidate-pager-up:active:not(:disabled) {
+  background-image: url('/skin/pageup-down.png');
+}
+
+.candidate-pager-up:disabled {
+  background-image: url('/skin/pageup-off.png');
+}
+
+.candidate-pager-down {
+  right: 104px;
+  background-image: url('/skin/pagedown-on.png');
+}
+
+.candidate-pager-down:hover:not(:disabled) {
+  background-image: url('/skin/pagedown-hover.png');
+}
+
+.candidate-pager-down:active:not(:disabled) {
+  background-image: url('/skin/pagedown-down.png');
+}
+
+.candidate-pager-down:disabled {
+  background-image: url('/skin/pagedown-off.png');
+}
+
+.candidate-single .candidate-pager {
+  bottom: 26px;
+}
+
+.candidate-single .candidate-pager-up {
+  right: 28px;
+}
+
+.candidate-single .candidate-pager-down {
+  right: 14px;
+}
+
+.candidate-character {
   position: absolute;
   right: 0;
   bottom: 0;

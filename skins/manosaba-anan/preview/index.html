@@ -40,13 +40,17 @@
           </label>
         </div>
 
-        <label>
-          候选布局
-          <select id="candidate-layout">
-            <option value="horizontal">横排合并</option>
-            <option value="vertical">竖排合并</option>
-          </select>
-        </label>
+        <div class="display-controls">
+          <label>
+            候选布局
+            <select id="candidate-layout">
+              <option value="horizontal">横排合并 (H1)</option>
+              <option value="vertical">竖排合并 (V1)</option>
+              <option value="split-horizontal">横排分窗 (H2)</option>
+              <option value="split-vertical">竖排分窗 (V2)</option>
+            </select>
+          </label>
+        </div>
 
         <p id="candidate-empty" class="hint">当前无候选框</p>
 
@@ -56,7 +60,27 @@
             <span>ni hao</span>
             <div><b>1. 你好</b>　2. 你号　3. 拟好</div>
           </div>
-          <iframe id="candidate-frame" src="/skin/candidate_html/index.html"></iframe>
+          <button type="button" class="candidate-pager candidate-pager-up" data-pager="up" aria-label="上一页" disabled></button>
+          <button type="button" class="candidate-pager candidate-pager-down" data-pager="down" aria-label="下一页"></button>
+          <iframe id="candidate-frame" class="candidate-character" src="/skin/candidate_html/index.html"></iframe>
+        </div>
+
+        <div class="split-preview" id="split-preview" hidden>
+          <div class="candidate candidate-pinyin" id="split-pinyin-box">
+            <canvas class="candidate-background"></canvas>
+            <div class="candidate-text">
+              <span>ni hao</span>
+            </div>
+            <iframe id="split-pinyin-frame" class="candidate-character" src="/skin/candidate_html/index.html"></iframe>
+          </div>
+          <div class="candidate candidate-single" id="split-cand-box">
+            <canvas class="candidate-background"></canvas>
+            <div class="candidate-text">
+              <div><b>1. 你好</b>　2. 你号　3. 拟好</div>
+            </div>
+            <button type="button" class="candidate-pager candidate-pager-up" data-pager="up" aria-label="上一页" disabled></button>
+            <button type="button" class="candidate-pager candidate-pager-down" data-pager="down" aria-label="下一页"></button>
+          </div>
         </div>
 
         <p class="stage-note">移入角色打招呼 · 两侧按钮切换输入状态与设置</p>
@@ -75,7 +99,7 @@
 
         <label for="typing">连续打字</label>
         <input id="typing" autocomplete="off" placeholder="在这里输入，观察落笔节奏…">
-        <p class="hint">自由态静置休息；组合输入中停键 5 秒思考。Ctrl / Alt 等控制键不写字，Backspace / Enter 写字。</p>
+        <p class="hint">自由态静置 45 秒休息；组合输入中停键 5 秒思考。Ctrl / Alt 等控制键不写字，Backspace / Enter 写字。</p>
 
         <div class="composition-controls">
           <label><input type="checkbox" id="composition"> 组合输入未提交</label>
@@ -84,7 +108,7 @@
 
         <div class="timeline">
           <button type="button" data-advance="30000">快进 30 秒</button>
-          <button type="button" data-advance="90000">快进 90 秒</button>
+          <button type="button" data-advance="50000">快进 50 秒</button>
           <button type="button" id="pause" data-paused="false">暂停</button>
           <button type="button" id="reset">重新开始</button>
         </div>

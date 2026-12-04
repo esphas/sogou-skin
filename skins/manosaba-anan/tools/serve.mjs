@@ -7,9 +7,12 @@ import {
   frameNames,
   candidateFrameNames,
   candidateSharedFiles,
-  candidateBackground
+  candidateBackground,
+  pagerAssets,
+  splitBackground
 } from './lib/resources.mjs';
 import { assets } from './lib/assets.mjs';
+import { loadButtonAssets } from './lib/buttons.mjs';
 import { geometryScript, cropFrame } from './lib/geometry.mjs';
 
 const CONTENT_TYPES = {
@@ -20,7 +23,7 @@ const CONTENT_TYPES = {
   '.svg': 'image/svg+xml'
 };
 
-const generatedAssets = assets();
+const generatedAssets = new Map([...assets(), ...pagerAssets(), ...await loadButtonAssets()]);
 const frameRoutes = [
   ['/skin/candidate_html/frames/', new Set(candidateFrameNames)],
   ['/skin/status_html/frames/', new Set(frameNames)]
@@ -49,8 +52,20 @@ async function readResource(name) {
     }
   }
 
-  if (name === '/skin/candidate-shared.png') {
-    return candidateBackground();
+  if (name === '/skin/candidate-h1.png') {
+    return candidateBackground('h1');
+  }
+  if (name === '/skin/candidate-v1.png') {
+    return candidateBackground('v1');
+  }
+  if (name === '/skin/candidate-v2.png') {
+    return candidateBackground('v2');
+  }
+  if (name === '/skin/pinyin-single.png') {
+    return splitBackground('pinyin');
+  }
+  if (name === '/skin/candidate-single.png') {
+    return splitBackground('candidate');
   }
   if (sharedScriptRoutes.has(name)) {
     return fs.readFile(sharedScriptRoutes.get(name));

@@ -3,11 +3,18 @@ import { mountCandidateBackground } from './candidate-background.js';
 (function () {
   const frame = document.getElementById('skin-frame');
   const candidate = document.getElementById('candidate-frame');
+  const splitPinyinFrame = document.getElementById('split-pinyin-frame');
   const candidateBox = document.getElementById('candidate-preview');
+  const splitPreview = document.getElementById('split-preview');
+  const splitPinyinBox = document.getElementById('split-pinyin-box');
+  const splitCandBox = document.getElementById('split-cand-box');
+  const layoutSelect = document.getElementById('candidate-layout');
   const typing = document.getElementById('typing');
   const composing = document.getElementById('composition');
   const visible = document.getElementById('candidate-visible');
   const pause = document.getElementById('pause');
+
+  let candidateShown = false;
 
   const send = (action, data = {}) =>
     frame.contentWindow.postMessage(
@@ -33,28 +40,69 @@ import { mountCandidateBackground } from './candidate-background.js';
   };
   visible.onchange = () => send('candidate', { visible: visible.checked });
 
-  const drawCandidate = mountCandidateBackground(candidateBox);
-  document.getElementById('candidate-layout').onchange = (e) => {
-    const vertical = e.target.value === 'vertical';
-    const line = candidateBox.querySelector('.candidate-text > div');
+  const drawMerged = mountCandidateBackground(candidateBox, 'merged-h1');
+  const drawPinyin = mountCandidateBackground(splitPinyinBox, 'pinyin');
+  const drawSplitCand = mountCandidateBackground(splitCandBox, 'candidate-h2');
+
+  let pagerPage = 0;
+
+  function syncPagerButtons() {
+    document.querySelectorAll('[data-pager="up"]').forEach((button) => {
+      button.disabled = pagerPage <= 0;
+    });
+    document.querySelectorAll('[data-pager="down"]').forEach((button) => {
+      button.disabled = pagerPage >= 1;
+    });
+  }
+
+  document.querySelectorAll('[data-pager]').forEach((button) => {
+    button.addEventListener('click', () => {
+      pagerPage = button.dataset.pager === 'down' ? Math.min(1, pagerPage + 1) : Math.max(0, pagerPage - 1);
+      syncPagerButtons();
+    });
+  });
+  syncPagerButtons();
+
+  function fillWords(container, vertical) {
     const words = vertical
       ? ['你好', '你号', '拟好', '拟合', '你好呀', '您好', '泥好', '倪好', '你嚎']
       : ['你好', '你号', '拟好'];
-
-    candidateBox.dataset.layout = e.target.value;
-    line.replaceChildren();
+    container.replaceChildren();
     words.forEach((word, index) => {
       const span = document.createElement('span');
       span.textContent = `${index + 1}. ${word}${vertical ? '' : '　'}`;
-      line.append(span);
+      container.append(span);
     });
-    drawCandidate();
-  };
+  }
+
+  function applyCandidateLayout() {
+    const mode = layoutSelect.value;
+    const isSplit = mode.startsWith('split-');
+    const vertical = mode.endsWith('vertical');
+
+    candidateBox.hidden = !candidateShown || isSplit;
+    splitPreview.hidden = !candidateShown || !isSplit;
+    document.getElementById('candidate-empty').hidden = candidateShown;
+
+    candidateBox.dataset.layout = vertical ? 'vertical' : 'horizontal';
+    splitCandBox.dataset.layout = vertical ? 'vertical' : 'horizontal';
+    fillWords(candidateBox.querySelector('.candidate-text > div'), vertical);
+    fillWords(splitCandBox.querySelector('.candidate-text > div'), vertical);
+
+    if (isSplit) {
+      drawPinyin('pinyin');
+      drawSplitCand(vertical ? 'candidate-v2' : 'candidate-h2');
+    } else {
+      drawMerged(vertical ? 'merged-v1' : 'merged-h1');
+    }
+  }
+
+  layoutSelect.onchange = applyCandidateLayout;
 
   // Relay peer-to-peer sync messages between status and candidate iframes in preview mode.
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || e.data.source !== 'anan-sync') return;
-    const peers = [frame, candidate];
+    const peers = [frame, candidate, splitPinyinFrame];
     if (!peers.some((peer) => e.source === peer.contentWindow)) return;
     peers
       .filter((peer) => peer.contentWindow !== e.source)
@@ -62,6 +110,7 @@ import { mountCandidateBackground } from './candidate-background.js';
   });
 
   candidate.addEventListener('load', () => send('sync'));
+  splitPinyinFrame.addEventListener('load', () => send('sync'));
 
   document.querySelectorAll('[data-advance]').forEach((button) => {
     button.addEventListener('click', () => send('advance', { ms: Number(button.dataset.advance) }));
@@ -87,8 +136,9 @@ import { mountCandidateBackground } from './candidate-background.js';
     const d = e.data;
     composing.checked = !!d.hasComp;
     visible.checked = !!d.candidateVisible;
-    candidateBox.hidden = !d.candidateVisible;
-    document.getElementById('candidate-empty').hidden = !!d.candidateVisible;
+    candidateShown = !!d.candidateVisible;
+    applyCandidateLayout();
+
     document.getElementById('composition-state').textContent =
       d.group === 'free' ? '自由态' : d.group === 'transition' ? '切换中' : '输入态';
     document.getElementById('state').textContent = d.paused ? '已暂停' : d.state;
@@ -99,7 +149,7 @@ import { mountCandidateBackground } from './candidate-background.js';
     pause.textContent = d.paused ? '恢复' : '暂停';
   });
 
-  // Module loading may finish after both iframes' initial load events.
+  // Module loading may finish after iframes' initial load events.
   send('sync');
 
   const gallery = document.getElementById('gallery');
